@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نُور نجومنا</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #121226 0%, #241942 58%, #4b1d45 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .screen {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      min-height: 82vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: 28px;
+      background: rgba(15, 13, 33, 0.58);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .screen.active { display: flex; }
+
+    .sound-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .lock-wrap {
+      margin: auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .lock-title {
+      font-size: 1.9rem;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+    .moon {
+      font-size: 4.2rem;
+      filter: drop-shadow(0 0 18px rgba(255, 214, 102, 0.65));
+    }
+    .pass-input {
+      width: 82%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.95);
+      color: #18152b;
+      font-size: 1.15rem;
+      text-align: center;
+      outline: none;
+    }
+    .btn-gold {
+      background: #e5be57;
+      color: #1a1526;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 38px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .error-msg {
+      min-height: 22px;
+      color: #ff9eb5;
+      font-size: 0.95rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .counter {
+      font-size: 1.05rem;
+      opacity: 0.9;
+    }
+    .heart-sky {
+      position: relative;
+      width: 310px;
+      height: 280px;
+      margin: 12px auto;
+    }
+    .star-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: none;
+      border: none;
+      font-size: 2.1rem;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.25);
+      transition: transform 0.25s ease, color 0.25s ease, filter 0.25s ease;
+    }
+    .star-btn:hover { transform: translate(-50%, -50%) scale(1.18); }
+    .star-btn.lit {
+      color: #ffd447;
+      filter: drop-shadow(0 0 12px rgba(255, 212, 71, 0.9));
+    }
+    .note-box {
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+    }
+    .note-text {
+      font-size: 1.2rem;
+      line-height: 1.65;
+      font-weight: 600;
+    }
+    .hint {
+      font-size: 1.05rem;
+      opacity: 0.85;
+    }
+
+    .finale {
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .finale-main { font-size: 1.8rem; font-weight: 800; line-height: 1.45; }
+    .finale-q { font-size: 1.2rem; margin-top: 4px; }
+    .choices { display: flex; gap: 14px; margin-top: 8px; }
+    .choice-btn {
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-btn:hover { background: #e5be57; color: #18152b; }
+    .final-wish {
+      display: none;
+      margin-top: 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="lockScreen" class="screen active">
+    <div class="lock-wrap">
+      <div class="lock-title">في سما معمولة<br>لينا إحنا الاتنين</div>
+      <div class="moon">🌙</div>
+      <input id="passInput" class="pass-input" type="password" placeholder="الباسوورد" autocomplete="off" />
+      <button id="unlockBtn" class="btn-gold">افتح السما</button>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+  </section>
+
+  <section id="skyScreen" class="screen">
+    <button id="soundBtn" class="sound-btn" type="button">♪ الصوت</button>
+    <div class="header">
+      <h1>نُور نجومنا</h1>
+      <div id="counter" class="counter">0 من 10</div>
+    </div>
+
+    <div id="heartSky" class="heart-sky"></div>
+
+    <div class="note-box">
+      <div id="hint" class="hint">دوس على أي نجمة</div>
+      <div id="noteText" class="note-text"></div>
+    </div>
+  </section>
+
+  <section id="endScreen" class="screen">
+    <button id="soundBtnEnd" class="sound-btn" type="button">♪ الصوت</button>
+    <div class="finale">
+      <div class="finale-main">ما بين كل النجوم اختارتك انتي</div>
+      <div class="finale-q">سنة 2027 لينا سوا؟</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="sayYes()">أكيد</button>
+        <button class="choice-btn" onclick="sayYes()">طبعًا</button>
+      </div>
+      <div id="finalWish" class="final-wish">كل سنة و احنا سوا ي دودتي ❤️</div>
+    </div>
+  </section>
+
+  <script>
+    const PASSWORD = "1296";
+
+    const starsData = [
+      { x: 50, y: 24, text: "اما كنا صحاب اول مرة اتكلمنا فيها مكنتش اعرف انك هتبقي كل حياتي" },
+      { x: 31, y: 12, text: "لما بشوفك مبسوطة دي احلي حاجة عموما" },
+      { x: 69, y: 12, text: "بحب وجودك و اهتمامك بيا و غيرتك عليا" },
+      { x: 14, y: 24, text: "حتي اي وقت معاكي حلو" },
+      { x: 86, y: 24, text: "انتي اول حد بكون عاوز احكيله اي حاجة" },
+      { x: 16, y: 50, text: "معاكي بحس ب امان و اني في بيتي" },
+      { x: 84, y: 50, text: "وقت زعلنا بيروح و ب يفضل حبنا لبعض" },
+      { x: 30, y: 72, text: "اكتر واحدة رخمة و مستفزة" },
+      { x: 70, y: 72, text: "عايز اعمل معاكي ذكريات كتير اووي" },
+      { x: 50, y: 90, text: "لو الزمن رجع بيا هختارك انتي تاني" }
+    ];
+
+    const lockScreen = document.getElementById("lockScreen");
+    const skyScreen  = document.getElementById("skyScreen");
+    const endScreen  = document.getElementById("endScreen");
+    const passInput  = document.getElementById("passInput");
+    const unlockBtn  = document.getElementById("unlockBtn");
+    const errorMsg   = document.getElementById("errorMsg");
+    const heartSky   = document.getElementById("heartSky");
+    const counter    = document.getElementById("counter");
+    const hint       = document.getElementById("hint");
+    const noteText   = document.getElementById("noteText");
+    const soundBtn   = document.getElementById("soundBtn");
+    const soundBtnEnd = document.getElementById("soundBtnEnd");
+
+    let litCount = 0;
+
+    // موسيقى هادية رومانسية (Web Audio API)
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicPlaying = false;
+    const notes = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
+    let noteIdx = 0;
+
+    function playSoftNote(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 2.7);
+    }
+
+    function startMusic() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (musicPlaying) return;
+      musicPlaying = true;
+      updateSoundButtons();
+      playSoftNote(notes[noteIdx % notes.length]);
+      noteIdx++;
+      musicTimer = setInterval(() => {
+        playSoftNote(notes[noteIdx % notes.length]);
+        noteIdx++;
+      }, 1500);
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      clearInterval(musicTimer);
+      musicTimer = null;
+      updateSoundButtons();
+    }
+
+    function toggleMusic() {
+      if (musicPlaying) stopMusic();
+      else startMusic();
+    }
+
+    function updateSoundButtons() {
+      const label = musicPlaying ? "♪ إيقاف الصوت" : "♪ الصوت";
+      soundBtn.textContent = label;
+      soundBtnEnd.textContent = label;
+    }
+
+    soundBtn.addEventListener("click", toggleMusic);
+    soundBtnEnd.addEventListener("click", toggleMusic);
+
+    function unlock() {
+      if (passInput.value.trim() === PASSWORD) {
+        lockScreen.classList.remove("active");
+        skyScreen.classList.add("active");
+        startMusic();
+        renderStars();
+      } else {
+        errorMsg.textContent = "الباسوورد مش مظبوط، جرب تاني";
+      }
+    }
+
+    function renderStars() {
+      heartSky.innerHTML = "";
+      starsData.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.className = "star-btn";
+        btn.textContent = "★";
+        btn.style.left = s.x + "%";
+        btn.style.top = s.y + "%";
+        btn.addEventListener("click", () => {
+          if (!musicPlaying) startMusic();
+          if (!btn.classList.contains("lit")) {
+            btn.classList.add("lit");
+            litCount++;
+            counter.textContent = `${litCount} من 10`;
+          }
+          hint.style.display = "none";
+          noteText.textContent = s.text;
+
+          if (litCount === starsData.length) {
+            setTimeout(() => {
+              skyScreen.classList.remove("active");
+              endScreen.classList.add("active");
+            }, 1800);
+          }
+        });
+        heartSky.appendChild(btn);
+      });
+    }
+
+    function sayYes() {
+      document.getElementById("finalWish").style.display = "block";
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+  </script>
+</body>
+</html>
